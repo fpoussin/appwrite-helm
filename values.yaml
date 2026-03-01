@@ -75,7 +75,7 @@ appwrite:
     # -- This variable allows you to disable the collection and displaying of usage stats. 
     # You will need an external InfluxDB instance in the `monitoring` namespace.
     # When disabled, the Usage and Telegraf containers will be turned off.
-    enabled: true
+    enabled: false
     # -- The stats aggregation interval in seconds
     interval: 30
 
@@ -102,6 +102,10 @@ appwrite:
       cpu: 250m
 
   volumes:
+    # -- Enable pod affinity to colocate worker pods with core on the same node.
+    # Required when using ReadWriteOnce (RWO) volumes. Disable if using ReadWriteMany (RWX) volumes.
+    coreAffinity:
+      enabled: true
     uploads:
       # -- Upload volume size
       size: 1Gi
@@ -286,33 +290,22 @@ clamav:
   enabled: true
   # -- Clamav image settings
   image: 
-    repository: appwrite/clamav
-    tag: "2.0.0"
+    repository: clamav/clamav
+    tag: "1.0"
     pullPolicy: ""
 
   persistence:
     # -- ClamAV storage size
-    size: 1Gi
+    size: 2Gi
 
-  freshclam:
-    # -- Resources for the ClamAV auth-update process
-    resources:
-      requests:
-        memory: 128Mi
-        cpu: 100m
-      limits:
-        memory: 256Mi
-        cpu: 250m
-
-  clamd:
-    # -- Resources for the ClamAV scan process
-    resources:
-      requests:
-        memory: 256Mi
-        cpu: 100m
-      limits:
-        memory: 2Gi
-        cpu: 1
+  # -- Resources for the ClamAV container (runs both freshclam and clamd)
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 100m
+    limits:
+      memory: 2Gi
+      cpu: 1
 
 functions:
   # -- The maximum number of seconds allowed as a timeout value when creating a new function.
